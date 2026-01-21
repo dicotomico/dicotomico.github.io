@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <title>Tabella dinamica da JSON</title>
+  <style>
+    table { border-collapse: collapse; margin-top: 20px; width: 100%; }
+    th, td { border: 1px solid #444; padding: 6px 10px; }
+    th { background: #eee; }
+    #search { margin-top: 10px; padding: 6px; width: 300px; }
+  </style>
+</head>
+<body>
+
+<h1>Tabella da TargheGeneys.json</h1>
+
+<input type="text" id="search" placeholder="Cerca...">
+
+<table id="tabella"></table>
+
+<script>
+let originalData = [];
+let headers = [];
+
+// --- CARICA JSON ---
+fetch("TargheGeneys.json")
+  .then(r => r.json())
+  .then(data => {
+    originalData = data;
+    headers = Object.keys(data[0]);
+    renderTable(data);
+  });
+
+// --- FUNZIONE PER CREARE LA TABELLA ---
+function renderTable(data) {
+  const table = document.getElementById("tabella");
+  table.innerHTML = "";
+
+  // Intestazioni
+  const thead = document.createElement("thead");
+  const headRow = document.createElement("tr");
+
+  headers.forEach(h => {
+    const th = document.createElement("th");
+    th.textContent = h;
+    headRow.appendChild(th);
+  });
+
+  thead.appendChild(headRow);
+  table.appendChild(thead);
+
+  // Corpo
+  const tbody = document.createElement("tbody");
+
+  data.forEach(row => {
+    const tr = document.createElement("tr");
+
+    headers.forEach(h => {
+      const td = document.createElement("td");
+      td.textContent = row[h];
+      tr.appendChild(td);
+    });
+
+    tbody.appendChild(tr);
+  });
+
+  table.appendChild(tbody);
+}
+
+// --- BARRA DI RICERCA ---
+document.getElementById("search").addEventListener("input", e => {
+  const text = e.target.value.toLowerCase();
+
+  const filtered = originalData.filter(row =>
+    headers.some(h =>
+      String(row[h]).toLowerCase().includes(text)
+    )
+  );
+
+  renderTable(filtered);
+});
+</script>
+
+</body>
+</html>
